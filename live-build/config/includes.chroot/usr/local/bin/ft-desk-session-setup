@@ -28,6 +28,15 @@ if command -v xfconf-query >/dev/null 2>&1; then
 	done
 fi
 
+# Desktop launchers copied from /etc/skel: mark them executable and trusted,
+# otherwise XFCE asks "Untrusted application launcher" on first double-click.
+DESK=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
+for f in "$DESK"/*.desktop; do
+	[ -f "$f" ] || continue
+	chmod +x "$f"
+	gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)" 2>/dev/null || true
+done
+
 xfdesktop --reload >/dev/null 2>&1 &
 mons=$(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}' | tr '\n' ' ')
 logger -p user.notice -t ft-desk "FT-DESK-WALLPAPER monitors=[$mons] props=[$(echo $props | tr '\n' ' ')]"
@@ -42,3 +51,24 @@ logger -p user.notice -t ft-desk "FT-DESK-DESKTOP-READY session=${XDG_CURRENT_DE
 wv=$(wine --version 2>/dev/null || echo missing)
 logger -p user.notice -t ft-desk "FT-DESK-WINE version=$wv"
 logger -p user.notice -t ft-desk "FT-DESK-NET route=$route dns=$dns debian_repo=$repo"
+
+gtk=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)
+icons=$(xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null)
+wm=$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null)
+base=plain; grep -q 'adwaita-framtab.css' /usr/share/themes/FramTab/gtk-3.0/gtk.css 2>/dev/null && base=recoloured
+launchers=$(xfconf-query -c xfce4-panel -lv 2>/dev/null | grep -c 'framtab.desktop')
+desk=no; [ -x "$DESK/framtab.desktop" ] && desk=yes
+logger -p user.notice -t ft-desk "FT-DESK-THEME gtk=$gtk base=$base icons=$icons wm=$wm panel_framtab=$launchers desktop_framtab=$desk"
+
+# Boot test only (QEMU started with -fw_cfg name=opt/ft-desk/selftest): open
+# FramTab and the file manager so the screenshot shows themed windows.
+sudo -n modprobe qemu_fw_cfg >/dev/null 2>&1 || true
+if sudo -n cat /sys/firmware/qemu_fw_cfg/by_name/opt/ft-desk/selftest/raw >/dev/null 2>&1; then
+	sleep 35   # after the boot test's plain-desktop screenshot (taken 20 s after READY)
+	thunar "$HOME" >/dev/null 2>&1 &
+	sleep 4
+	framtab >/dev/null 2>&1 &
+	sleep 8
+	fw=$(pgrep -f /usr/lib/framtab/framtab.py >/dev/null && echo running || echo missing)
+	logger -p user.notice -t ft-desk "FT-DESK-SELFTEST-APPS framtab=$fw"
+fi

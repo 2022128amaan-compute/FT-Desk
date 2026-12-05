@@ -18,6 +18,8 @@ import urllib.request
 import gi
 
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango  # noqa: E402
 
 APP_NAME = "FramTab"
@@ -64,6 +66,15 @@ list row:selected label, listbox row:selected label { color: #04120A; }
 .ft-ok { color: #19C95A; }
 scrollbar slider { background-color: #2A3138; border-radius: 8px; min-width: 6px; }
 notebook header, notebook tab { background: transparent; border: none; }
+combobox button, button.combo { background-image: none; background-color: #101519; color: #FFFFFF;
+  border: 1px solid #232A31; border-radius: 12px; box-shadow: none; text-shadow: none; padding: 8px 12px; }
+combobox button:hover { border-color: #19C95A; }
+menu, .menu, combobox window menu { background-color: #101519; color: #FFFFFF; }
+menu menuitem:hover { background-color: #19C95A; color: #04120A; }
+check { background-image: none; background-color: #101519; border: 1px solid #2A3138; color: #04120A; }
+check:checked { background-color: #19C95A; border-color: #19C95A; }
+checkbutton label { color: #FFFFFF; }
+paned > separator { background-image: none; background-color: #12181D; min-width: 1px; }
 """
 
 
@@ -148,19 +159,25 @@ class Xtream:
 EXTINF_ATTR = re.compile(r'([\w-]+)="([^"]*)"')
 
 
+URL_LINE = re.compile(r"^([a-z][a-z0-9+.-]*://|/|~/)", re.I)
+
+
 def parse_m3u(text):
     items, cur = [], None
-    for raw in text.splitlines():
+    for raw in text.lstrip("﻿").splitlines():
         line = raw.strip()
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
             attrs = dict(EXTINF_ATTR.findall(line))
-            name = line.rsplit(",", 1)[-1].strip() if "," in line else ""
+            # Title = everything after the first comma outside the quoted
+            # attributes (titles may contain commas, attributes may too).
+            rest = EXTINF_ATTR.sub("", line)
+            name = rest.split(",", 1)[1].strip() if "," in rest else ""
             cur = {"name": name or attrs.get("tvg-name") or "Channel", "group": attrs.get("group-title") or "Other"}
         elif line.upper().startswith("#EXTGRP:") and cur is not None:
             cur["group"] = line.split(":", 1)[1].strip() or cur["group"]
-        elif line.startswith("#"):
+        elif line.startswith("#") or not URL_LINE.match(line):
             continue
         else:
             item = cur or {"name": os.path.basename(line) or line, "group": "Other"}

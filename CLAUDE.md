@@ -65,25 +65,52 @@ producing a hybrid live ISO for BIOS and UEFI.
 | Secondary text | `#91969A` |
 | Text on green | `#04120A` |
 
-## Next steps (requested by Anisur)
+## FramTab tests (done, 2026-12-05: 32/32 pass)
 
-1. **Test the FramTab app** before building: run it under Xvfb, then check the
-   M3U parser with a sample playlist and the Xtream flow against a small mock
-   `player_api.php` server. Fix any GTK or runtime errors.
-2. **Make the whole desktop UI use the FramTab colours** (not done yet):
-   - A GTK 3 theme `/usr/share/themes/FramTab` (dark base, e.g. importing
-     Adwaita-dark, with `#19C95A` selection and accents and `#080F17`/`#101519`
-     backgrounds). Set it as the default via `Net/ThemeName` in xsettings
-     (edit the xfce4-settings default xsettings.xml in a chroot hook, rather
-     than replacing the file).
-   - A dark xfwm4 window theme, a dark panel, a dark icon theme
-     (e.g. Papirus-Dark), and a dark LightDM greeter with green accents.
-   - A new FT Desk wallpaper in the FramTab palette (dark navy with green),
-     regenerated with `branding/make-wallpaper.sh`.
-   - Optionally, GRUB/ISOLINUX menu colours to match.
-3. Put a FramTab shortcut on the desktop and the panel or dock.
-4. Commit, run the workflow, then check the Report step (BIOS + UEFI PASS,
-   `FT-DESK-WINE`, wallpaper and theme in the screenshots) and the draft release.
+`sh tests/framtab/run.sh [shots-dir]` on any Linux box with `xvfb python3-gi
+gir1.2-gtk-3.0 imagemagick` (optionally mpv, ffmpeg). It starts
+`tests/framtab/mock_xtream.py` (login `demo` / `p@ss word`) and drives the UI
+headless: M3U link/file/404, Xtream bad and good login, URL quoting, live/movies,
+group filter, search, record start/failure recovery, resume card, recordings,
+config mode 600. Screenshots go to `test/framtab-shots/`. Under WSL the script
+unsets `WAYLAND_DISPLAY` and forces `GDK_BACKEND=x11` (otherwise GTK opens on WSLg).
+Bugs fixed by the tests: M3U titles containing commas were cut ("Sport Arena, Live"
+became "Live"), a UTF-8 BOM broke the first line, and non-URL text lines were
+taken as streams.
+
+## FramTab desktop theme (built, waiting for a CI build to confirm)
+
+- GTK 3: `/usr/share/themes/FramTab/gtk-3.0/gtk.css` imports a base and then
+  `framtab.css` (the FramTab rules, including `:backdrop` states, XFCE panel,
+  whisker menu, desktop icons, notifyd and the LightDM greeter). At build time
+  `0150-ft-desk-theme.hook.chroot` runs `/usr/lib/ft-desk/framtab-gtk-recolor.py`,
+  which recolours GTK's own Adwaita-dark CSS (blue becomes green, dark grey becomes navy) into
+  `adwaita-framtab.css` and switches the import to it. If that fails, the theme
+  falls back to the plain Adwaita-dark import. GTK 4: `gtk-4.0/gtk.css`.
+- xfwm4: `themes/FramTab/xfwm4/` with antialiased XPMs from
+  `branding/make-xfwm4-theme.py` (dark title bar, green 2 px top line on the
+  active window, green/red hover circles). It's selected by `/etc/xdg/.../xfwm4.xml`,
+  and the hook also edits `/usr/share/xfwm4/defaults`.
+- The hook edits xsettings.xml in place (ThemeName=FramTab, IconThemeName=Papirus-Dark)
+  and writes `/etc/gtk-{3,4}.0/settings.ini`. It points Papirus folders at the green
+  set, sets the panel dark-mode, adds a **FramTab launcher to the top panel (after
+  the apps menu) and the dock** (via python on `/etc/xdg/xfce4/panel/default.xml`),
+  and adds LightDM greeter theme/icons and xfce4-terminal colours.
+- Wallpaper: regenerated with `branding/make-wallpaper.sh` (navy + green glows).
+- Boot menus: the 9000 hook appends ISOLINUX `menu color` lines and GRUB colours.
+- The session script trusts `~/Desktop/*.desktop` (so XFCE doesn't ask "untrusted launcher")
+  and logs `FT-DESK-THEME gtk=... base=recoloured icons=... wm=... panel_framtab=N desktop_framtab=yes`.
+- Boot test: QEMU gets `-fw_cfg name=opt/ft-desk/selftest,string=1`. The session
+  then opens Thunar + FramTab after the plain desktop screenshot and logs
+  `FT-DESK-SELFTEST-APPS`, and test-boot.sh saves `<mode>-apps.png` (also shown in the Report).
+
+## Next steps
+
+1. Run the workflow and check the Report: BIOS + UEFI PASS, `FT-DESK-WINE`,
+   `FT-DESK-THEME ... base=recoloured ... panel_framtab=2 desktop_framtab=yes`,
+   and the screenshots (`*-desktop.png` wallpaper/panel, `*-apps.png` themed windows,
+   `*-bootmenu*.png` colours). Then check the draft release.
+2. If a hook fails, read `logs/` in the artifact; the hooks print `ft-desk:` lines.
 
 ## Notes
 

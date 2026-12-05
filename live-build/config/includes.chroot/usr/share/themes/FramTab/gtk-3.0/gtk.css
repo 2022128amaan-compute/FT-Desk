@@ -1,0 +1,6 @@
+/* FramTab - FT Desk GTK 3 theme.
+ * Base: Adwaita-dark. At build time the theme hook replaces the first import
+ * with adwaita-framtab.css (Adwaita-dark recoloured to the FramTab palette by
+ * /usr/lib/ft-desk/framtab-gtk-recolor.py); framtab.css then pins the details. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@import url("framtab.css");

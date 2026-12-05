@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=FramTab
+Comment=FT Desk dark theme in the FramTab colours (green #19C95A on deep navy)
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=FramTab
+MetacityTheme=FramTab
+IconTheme=Papirus-Dark
+CursorTheme=Adwaita
+ButtonLayout=menu:minimize,maximize,close

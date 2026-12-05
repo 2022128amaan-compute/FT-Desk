@@ -1,0 +1,13 @@
+#EXTM3U x-tvg-url="http://example.invalid/epg.xml"
+#EXTINF:-1 tvg-id="news1" tvg-name="News One" tvg-logo="http://example.invalid/n1.png" group-title="News",News One HD
+http://127.0.0.1:8765/stream/news1.ts
+#EXTINF:-1 tvg-id="sport1" group-title="Sports",Sport Arena, Live
+http://127.0.0.1:8765/stream/sport1.ts
+
+#EXTINF:-1 tvg-name="Kids Fun",
+#EXTGRP:Kids
+http://127.0.0.1:8765/stream/kids.ts
+#EXTINF:0,Movie Night
+#EXTVLCOPT:http-user-agent=Test
+http://127.0.0.1:8765/movie/night.mp4
+http://127.0.0.1:8765/stream/bare-url.m3u8

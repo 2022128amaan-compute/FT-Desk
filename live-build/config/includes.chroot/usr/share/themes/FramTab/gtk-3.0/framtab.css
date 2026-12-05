@@ -1,0 +1,252 @@
+/* FramTab - FT Desk GTK 3 theme.
+ * Adwaita-dark underneath, recoloured with the FramTab palette:
+ *   background #05090C -> #080F17, cards #101519 (hover #141A1F, border #161C21),
+ *   accent #19C95A, text #FFFFFF / #91969A, text on green #04120A.
+ * Loaded by gtk.css after the (recoloured) Adwaita-dark base.
+ */
+
+@define-color ft_bg #080F17;
+@define-color ft_bg_deep #060B10;
+@define-color ft_view #0B1218;
+@define-color ft_card #101519;
+@define-color ft_hover #141A1F;
+@define-color ft_border #161C21;
+@define-color ft_border_strong #232A31;
+@define-color ft_accent #19C95A;
+@define-color ft_accent_hover #2BDB6C;
+@define-color ft_accent_dark #0E3D22;
+@define-color ft_fg #FFFFFF;
+@define-color ft_fg_dim #91969A;
+@define-color ft_on_accent #04120A;
+@define-color ft_red #E5484D;
+
+/* Named colours that applications and other toolkits look up */
+@define-color theme_fg_color @ft_fg;
+@define-color theme_text_color @ft_fg;
+@define-color theme_bg_color @ft_bg;
+@define-color theme_base_color @ft_view;
+@define-color theme_selected_bg_color @ft_accent;
+@define-color theme_selected_fg_color @ft_on_accent;
+@define-color theme_unfocused_fg_color @ft_fg;
+@define-color theme_unfocused_text_color @ft_fg;
+@define-color theme_unfocused_bg_color @ft_bg;
+@define-color theme_unfocused_base_color @ft_view;
+@define-color theme_unfocused_selected_bg_color @ft_accent;
+@define-color theme_unfocused_selected_fg_color @ft_on_accent;
+@define-color insensitive_bg_color @ft_view;
+@define-color insensitive_fg_color #5E656B;
+@define-color insensitive_base_color @ft_view;
+@define-color borders @ft_border;
+@define-color unfocused_borders @ft_border;
+@define-color warning_color #F5A623;
+@define-color error_color @ft_red;
+@define-color success_color @ft_accent;
+@define-color accent_color @ft_accent;
+@define-color accent_bg_color @ft_accent;
+@define-color accent_fg_color @ft_on_accent;
+@define-color link_color @ft_accent;
+
+/* ---------------------------------------------------------------- base */
+window, .background, dialog { background-color: @ft_bg; color: @ft_fg; }
+window.background.csd, decoration { border-radius: 10px 10px 0 0; }
+.view, iconview, treeview.view, textview text, list, listview, flowbox, .content-view {
+  background-color: @ft_view; color: @ft_fg; }
+label.dim-label, .dim-label { color: @ft_fg_dim; }
+*:disabled, label:disabled { color: #5E656B; }
+
+selection, *:selected, .view:selected, .view text selection, textview text selection,
+treeview.view:selected, iconview:selected, row:selected, flowboxchild:selected,
+entry selection, label selection, calendar:selected, .view:selected:focus, row:selected:focus {
+  background-color: @ft_accent; color: @ft_on_accent; }
+row:selected label, row:selected image { color: @ft_on_accent; }
+row:hover:not(:selected) { background-color: @ft_hover; }
+*:link, link, label link, button.link, *:link:visited { color: @ft_accent; }
+*:link:hover { color: @ft_accent_hover; }
+
+/* ---------------------------------------------------------------- headers / menus */
+headerbar, .titlebar:not(headerbar), menubar, .menubar, toolbar.primary-toolbar, searchbar > revealer > box {
+  background-image: none; background-color: @ft_bg_deep; border-color: @ft_border; box-shadow: none; color: @ft_fg; }
+headerbar:backdrop, .titlebar:backdrop { background-color: @ft_bg_deep; }
+headerbar .title { font-weight: bold; }
+headerbar .subtitle { color: @ft_fg_dim; }
+toolbar, .inline-toolbar, actionbar > revealer > box, statusbar { background-color: @ft_bg; border-color: @ft_border; }
+menubar > menuitem:hover { box-shadow: inset 0 -3px @ft_accent; color: @ft_fg; }
+
+menu, .menu, .context-menu, popover, popover.background, popover.menu,
+.csd menu, .csd popover.background, combobox window menu {
+  background-color: @ft_card; color: @ft_fg; border: 1px solid @ft_border_strong; }
+menu menuitem, .menu menuitem { color: @ft_fg; }
+menu menuitem:hover, .menu menuitem:hover, popover modelbutton:hover, modelbutton.flat:hover {
+  background-color: @ft_accent; color: @ft_on_accent; }
+menu menuitem:hover label, menu menuitem:hover accelerator, menu menuitem:hover arrow,
+menu menuitem:hover check, menu menuitem:hover radio { color: @ft_on_accent; }
+menu menuitem accelerator { color: @ft_fg_dim; }
+menu separator, popover separator { background-color: @ft_border_strong; }
+tooltip, tooltip.background, .tooltip { background-color: @ft_card; color: @ft_fg;
+  border: 1px solid @ft_accent; border-radius: 8px; box-shadow: none; text-shadow: none; }
+tooltip * { color: @ft_fg; }
+
+/* ---------------------------------------------------------------- buttons */
+button, button.titlebutton:hover, spinbutton button, combobox button, .linked > button {
+  background-image: none; background-color: @ft_hover; border-color: @ft_border_strong;
+  color: @ft_fg; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+button:hover { background-color: #1A2228; border-color: #2E3740; }
+button:active, button:checked { background-color: @ft_accent_dark; border-color: @ft_accent; color: @ft_fg; }
+button:disabled { background-color: @ft_view; color: #5E656B; border-color: @ft_border; }
+button:focus { outline-color: alpha(@ft_accent, 0.6); }
+button.flat, button.titlebutton, toolbar button, headerbar button.image-button.flat, .sidebar-button,
+button.flat:backdrop, notebook > header > tabs > tab button.flat {
+  background-color: transparent; border-color: transparent; }
+button.flat:hover, button.titlebutton:hover, toolbar button:hover { background-color: @ft_hover; }
+button.flat:checked, toolbar button:checked { background-color: @ft_accent_dark; }
+button.suggested-action, button.default, .dialog-action-area button.default, button.text-button.suggested-action {
+  background-color: @ft_accent; border-color: #14A94B; color: @ft_on_accent; }
+button.suggested-action:hover, button.default:hover { background-color: @ft_accent_hover; }
+button.suggested-action label, button.default label { color: @ft_on_accent; }
+button.destructive-action { background-color: @ft_red; border-color: #B83A3E; color: #FFFFFF; }
+button.titlebutton.close:hover { background-color: @ft_red; color: #FFFFFF; }
+
+/* ---------------------------------------------------------------- inputs */
+entry, spinbutton:not(.vertical), spinbutton.vertical > text, textview.entry {
+  background-image: none; background-color: @ft_card; border-color: @ft_border_strong;
+  color: @ft_fg; box-shadow: none; caret-color: @ft_accent; }
+entry:focus, spinbutton:focus-within, spinbutton.vertical > text:focus {
+  border-color: @ft_accent; box-shadow: inset 0 0 0 1px @ft_accent; }
+entry image { color: @ft_fg_dim; }
+entry progress { border-color: @ft_accent; }
+entry.search { border-radius: 16px; }
+
+check, radio { background-image: none; background-color: @ft_card; border: 1px solid #2E3740; color: @ft_on_accent; box-shadow: none; }
+check:hover, radio:hover { border-color: @ft_accent; }
+check:checked, radio:checked, check:indeterminate, radio:indeterminate,
+menu menuitem check:checked, menu menuitem radio:checked {
+  background-color: @ft_accent; border-color: @ft_accent; color: @ft_on_accent; }
+menu menuitem check, menu menuitem radio { background-color: transparent; border-color: transparent; color: @ft_fg; }
+menu menuitem check:checked, menu menuitem radio:checked { background-color: transparent; border-color: transparent; color: @ft_accent; }
+
+switch { background-image: none; background-color: #2A3138; border-color: #2E3740; color: @ft_fg; }
+switch:checked { background-color: @ft_accent; border-color: @ft_accent; color: @ft_on_accent; }
+switch slider { background-image: none; background-color: #E6E8EA; border-color: #0A0F14; box-shadow: none; }
+
+scale trough, progressbar trough, levelbar trough { background-color: #1C232A; border-color: @ft_border; }
+scale highlight, scale fill, progressbar progress, levelbar block.filled, levelbar block.high {
+  background-image: none; background-color: @ft_accent; border-color: @ft_accent; }
+levelbar block.low { background-color: #F5A623; border-color: #F5A623; }
+scale slider { background-image: none; background-color: #F2F4F5; border-color: @ft_accent; box-shadow: none; }
+scale slider:hover { background-color: #FFFFFF; }
+
+/* ---------------------------------------------------------------- containers */
+notebook > header { background-color: @ft_bg_deep; border-color: @ft_border; }
+notebook > header > tabs > tab { color: @ft_fg_dim; }
+notebook > header > tabs > tab:hover { color: @ft_fg; box-shadow: inset 0 -3px @ft_border_strong; }
+notebook > header.top > tabs > tab:checked { color: @ft_fg; box-shadow: inset 0 -3px @ft_accent; }
+notebook > header.bottom > tabs > tab:checked { color: @ft_fg; box-shadow: inset 0 3px @ft_accent; }
+notebook > header.left > tabs > tab:checked { color: @ft_fg; box-shadow: inset -3px 0 @ft_accent; }
+notebook > header.right > tabs > tab:checked { color: @ft_fg; box-shadow: inset 3px 0 @ft_accent; }
+notebook > stack:not(:only-child) { background-color: @ft_view; }
+frame > border, .frame { border-color: @ft_border; }
+separator { background-color: @ft_border; }
+paned > separator { background-image: none; background-color: @ft_border; }
+infobar.info > revealer > box { background-color: @ft_card; border-color: @ft_accent; }
+
+.sidebar, placessidebar, placessidebar list, stacksidebar, stacksidebar list,
+.navigation-sidebar, .ThunarShortcutsView { background-color: @ft_bg_deep; border-color: @ft_border; }
+placessidebar row:selected, stacksidebar row:selected, .sidebar row:selected,
+.sidebar .view:selected, .ThunarShortcutsView:selected {
+  background-color: @ft_accent; color: @ft_on_accent; }
+
+treeview.view header button { background-color: @ft_view; border-color: @ft_border; color: @ft_fg_dim; }
+treeview.view header button:hover { color: @ft_fg; }
+treeview.view { border-color: @ft_border; }
+treeview.view:hover:not(:selected) { background-color: @ft_hover; }
+treeview.view.progressbar { background-color: @ft_accent; color: @ft_on_accent; }
+treeview.view.trough { background-color: #1C232A; }
+
+scrollbar { background-color: transparent; border-color: transparent; }
+scrollbar slider { background-color: #2A3138; border-color: transparent; }
+scrollbar slider:hover { background-color: #3A434B; }
+scrollbar slider:active { background-color: @ft_accent; }
+
+calendar { background-color: @ft_view; color: @ft_fg; border-color: @ft_border; }
+calendar.header { background-color: @ft_bg_deep; }
+calendar:indeterminate { color: #4A5158; }
+calendar.highlight { color: @ft_accent; }
+
+.osd, .app-notification { background-color: alpha(@ft_card, 0.95); color: @ft_fg; border-color: @ft_border_strong; }
+rubberband, .rubberband { background-color: alpha(@ft_accent, 0.2); border: 1px solid @ft_accent; }
+
+/* ---------------------------------------------------------------- unfocused (:backdrop) windows
+ * Adwaita has more specific :backdrop rules; repeat the key colours for them. */
+window:backdrop, .background:backdrop { background-color: @ft_bg; color: #D6D8DA; }
+.view:backdrop, iconview:backdrop, .view text:backdrop, iconview text:backdrop, textview text:backdrop,
+treeview.view:backdrop, list:backdrop { background-color: @ft_view; color: #D6D8DA; }
+entry:backdrop, spinbutton:backdrop:not(.vertical) { background-color: @ft_card; border-color: @ft_border_strong; color: #D6D8DA; }
+button:backdrop { background-image: none; background-color: @ft_hover; border-color: @ft_border_strong; color: #C9CDD0; }
+button.flat:backdrop, button.titlebutton:backdrop, toolbar button:backdrop, .xfce4-panel button:backdrop {
+  background-color: transparent; border-color: transparent; }
+button.suggested-action:backdrop, button.default:backdrop { background-color: @ft_accent; color: @ft_on_accent; border-color: #14A94B; }
+button:checked:backdrop { background-color: @ft_accent_dark; border-color: @ft_accent; }
+selection:backdrop, *:selected:backdrop, .view:selected:backdrop, row:selected:backdrop,
+treeview.view:selected:backdrop, iconview:selected:backdrop, textview text selection:backdrop {
+  background-color: @ft_accent; color: @ft_on_accent; }
+check:backdrop, radio:backdrop { background-image: none; background-color: @ft_card; border-color: #2E3740; }
+check:checked:backdrop, radio:checked:backdrop, check:indeterminate:backdrop, radio:indeterminate:backdrop,
+check:checked:hover, radio:checked:hover {
+  background-image: none; background-color: @ft_accent; border-color: @ft_accent; color: @ft_on_accent; }
+check:checked:disabled, radio:checked:disabled { background-color: #1E5A35; border-color: #1E5A35; color: alpha(@ft_on_accent, 0.7); }
+.content-view:not(list) check:checked { background-color: @ft_accent; color: @ft_on_accent; }
+switch:backdrop { background-color: #2A3138; border-color: #2E3740; }
+switch:checked:backdrop { background-color: @ft_accent; border-color: @ft_accent; }
+scale highlight:backdrop, progressbar progress:backdrop, scale fill:backdrop { background-color: @ft_accent; border-color: @ft_accent; }
+scale slider:backdrop { background-image: none; background-color: #C9CDD0; border-color: @ft_accent; }
+headerbar:backdrop, .titlebar:backdrop:not(headerbar), menubar:backdrop { background-color: @ft_bg_deep; color: #C9CDD0; }
+notebook > header.top > tabs > tab:checked:hover { box-shadow: inset 0 -3px @ft_accent; }
+button:link > label, button:visited > label, button:link, button:visited, *:link:visited,
+button:link > label:backdrop, *:link:backdrop { color: @ft_accent; }
+button:link > label:hover, *:link:hover { color: @ft_accent_hover; }
+scrollbar slider:hover:active { background-color: @ft_accent; }
+
+/* ---------------------------------------------------------------- XFCE */
+.xfce4-panel, .xfce4-panel.background, #XfcePanelWindow, XfcePanelWindow {
+  background-image: none; background-color: @ft_bg_deep; color: @ft_fg; border-color: @ft_border; }
+.xfce4-panel button, .xfce4-panel button.flat, .xfce4-panel .toggle {
+  background-image: none; background-color: transparent; border-color: transparent; color: @ft_fg;
+  box-shadow: none; text-shadow: none; border-radius: 6px; }
+.xfce4-panel button:hover { background-color: @ft_hover; }
+.xfce4-panel button:checked, .xfce4-panel button:active, .xfce4-panel .toggle:checked {
+  background-color: @ft_accent_dark; box-shadow: inset 0 -2px @ft_accent; color: @ft_fg; }
+.xfce4-panel button label, .xfce4-panel label { color: @ft_fg; }
+#tasklist-button:checked, .tasklist button:checked { box-shadow: inset 0 -2px @ft_accent; }
+#pager .pager-button:checked, wnck-pager:selected { background-color: @ft_accent; color: @ft_on_accent; }
+#xfce4-power-manager-plugin * { color: @ft_fg; }
+
+/* Whisker menu */
+#whiskermenu-window, #whiskermenu-window > box { background-color: @ft_card; color: @ft_fg; }
+#whiskermenu-window button:hover, #whiskermenu-window treeview:selected,
+#whiskermenu-window iconview:selected { background-color: @ft_accent; color: @ft_on_accent; }
+
+/* Desktop icons sit on the wallpaper */
+XfdesktopIconView.view, .xfdesktop-icon-view.view { background-color: transparent; color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+XfdesktopIconView.view:active, XfdesktopIconView.view:selected,
+.xfdesktop-icon-view.view:active, .xfdesktop-icon-view.view:selected {
+  background-color: alpha(@ft_accent, 0.55); color: #FFFFFF; border-radius: 6px; }
+XfdesktopIconView.label, .xfdesktop-icon-view .label { color: #FFFFFF; }
+
+/* Notifications (xfce4-notifyd uses the GTK theme) */
+#XfceNotifyWindow { background-color: @ft_card; color: @ft_fg; border: 1px solid @ft_border_strong; border-radius: 12px; }
+#XfceNotifyWindow:hover { border-color: @ft_accent; }
+#XfceNotifyWindow progressbar progress { background-color: @ft_accent; }
+
+/* Terminal scrollbar / tabs */
+.xfce4-terminal notebook > header { background-color: @ft_bg_deep; }
+
+/* LightDM GTK greeter */
+#panel_window { background-color: alpha(@ft_bg_deep, 0.85); color: @ft_fg; }
+#panel_window menubar menuitem:hover { background-color: @ft_accent; color: @ft_on_accent; }
+#login_window, #restart_dialog, #shutdown_dialog, #content_frame, #buttonbox_frame {
+  background-color: alpha(@ft_card, 0.95); color: @ft_fg; border-radius: 14px; border-color: @ft_border_strong; }
+#login_window #user_image { border: 2px solid @ft_accent; border-radius: 50%; }
+#login_window #login_button, #login_window #unlock_button {
+  background-color: @ft_accent; color: @ft_on_accent; border-color: #14A94B; }
+#greeter_infobar { background-color: @ft_card; color: @ft_fg; }

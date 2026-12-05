@@ -1,0 +1,14 @@
+/* XPM */
+static char * right_inactive[] = {
+"4 8 2 1",
+"a c #0A0F14",
+"b c #161C21",
+"aaab",
+"aaab",
+"aaab",
+"aaab",
+"aaab",
+"aaab",
+"aaab",
+"aaab"
+};

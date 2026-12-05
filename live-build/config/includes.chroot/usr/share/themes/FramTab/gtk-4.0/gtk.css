@@ -1,0 +1,25 @@
+/* FramTab - FT Desk GTK 4 theme (for GTK 4 apps that honour the theme name;
+ * libadwaita apps follow the dark colour-scheme preference instead). */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+
+@define-color accent_color #19C95A;
+@define-color accent_bg_color #19C95A;
+@define-color accent_fg_color #04120A;
+@define-color theme_selected_bg_color #19C95A;
+@define-color theme_selected_fg_color #04120A;
+@define-color theme_bg_color #080F17;
+@define-color theme_base_color #0B1218;
+
+window, .background { background-color: #080F17; color: #FFFFFF; }
+.view, textview text, listview, list, gridview { background-color: #0B1218; color: #FFFFFF; }
+headerbar { background-image: none; background-color: #060B10; border-color: #161C21; box-shadow: none; }
+selection, *:selected, row:selected, .view:selected { background-color: #19C95A; color: #04120A; }
+entry, text { caret-color: #19C95A; }
+entry { background-color: #101519; border-color: #232A31; }
+entry:focus-within { outline-color: alpha(#19C95A, 0.6); }
+button.suggested-action, button.default { background-image: none; background-color: #19C95A; color: #04120A; }
+check:checked, radio:checked, switch:checked { background-image: none; background-color: #19C95A; color: #04120A; border-color: #19C95A; }
+scale highlight, progressbar progress, levelbar block.filled { background-color: #19C95A; border-color: #19C95A; }
+popover > contents, popover > arrow, menu { background-color: #101519; color: #FFFFFF; }
+popover modelbutton:hover { background-color: #19C95A; color: #04120A; }
+*:link, link { color: #19C95A; }

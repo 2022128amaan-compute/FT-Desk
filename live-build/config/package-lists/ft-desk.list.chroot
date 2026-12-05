@@ -41,6 +41,7 @@ curl
 # Look and feel
 desktop-base
 adwaita-icon-theme
+papirus-icon-theme
 fonts-dejavu
 fonts-noto-core
 

@@ -1,0 +1,10 @@
+/* XPM */
+static char * bottom_active[] = {
+"8 4 2 1",
+"a c #060B10",
+"b c #161C21",
+"aaaaaaaa",
+"aaaaaaaa",
+"aaaaaaaa",
+"bbbbbbbb"
+};

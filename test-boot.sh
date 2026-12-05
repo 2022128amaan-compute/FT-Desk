@@ -58,6 +58,7 @@ for MODE in "${MODES[@]}"; do
 	qemu-system-x86_64 -machine "$MACHINE,accel=$ACCEL" -cpu "$CPU" -smp "$SMP" -m 4096 \
 		"${FW[@]}" -cdrom "$ISO" -boot d -vga std \
 		-nic user,model=virtio-net-pci \
+		-fw_cfg name=opt/ft-desk/selftest,string=1 \
 		-serial "file:$SER" -monitor "unix:$SOCK,server,nowait" \
 		-display none -no-reboot &
 	QPID=$!
@@ -77,6 +78,15 @@ for MODE in "${MODES[@]}"; do
 	kill -0 $QPID 2>/dev/null || [[ $status == PASS ]] || status=FAIL
 	[[ $status == PASS ]] && sleep 20      # let the wallpaper settle
 	shot "$SOCK" "$OUTDIR/$MODE-desktop.png" || true
+	if [[ $status == PASS ]]; then
+		# The session opens FramTab + Thunar for the self-test (see ft-desk-session-setup)
+		for _ in $(seq 1 90); do
+			grep -qa 'FT-DESK-SELFTEST-APPS' "$SER" 2>/dev/null && break
+			sleep 1
+		done
+		sleep 4
+		shot "$SOCK" "$OUTDIR/$MODE-apps.png" || true
+	fi
 	echo "quit" | socat - "UNIX-CONNECT:$SOCK" >/dev/null 2>&1; sleep 2; kill $QPID 2>/dev/null; wait $QPID 2>/dev/null
 
 	net="$(tr -d '\r' < "$SER" | grep -aoE 'FT-DESK-NET.*' | tail -1)"

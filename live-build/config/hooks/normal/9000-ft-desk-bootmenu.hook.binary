@@ -34,6 +34,41 @@ if [ -f boot/grub/grub.cfg ] && ! grep -qs 'set timeout=' boot/grub/*.cfg; then
 	sed -i '1i set default=0\nset timeout=5' boot/grub/grub.cfg
 fi
 
+# FramTab colours: green highlight on deep navy/black.
+# ISOLINUX (BIOS): later "menu color" lines override the template's.
+for f in isolinux/stdmenu.cfg syslinux/stdmenu.cfg; do
+	[ -f "$f" ] || continue
+	cat >> "$f" <<'EOF'
+menu color title	* #ff19c95a #00000000 none
+menu color border	* #00000000 #00000000 none
+menu color unsel	* #ffe6e8ea #00000000 none
+menu color sel		* #ff04120a #ff19c95a none
+menu color hotsel	1;7;37;40 #ff04120a #ff19c95a none
+menu color tabmsg	* #ff91969a #00000000 none
+menu color timeout_msg	* #ff91969a #00000000 none
+menu color timeout	* #ff19c95a #00000000 none
+menu color help		* #ff91969a #00000000 none
+EOF
+done
+# GRUB (UEFI): text-mode colours, and the graphical theme's item colours if one is used.
+for f in boot/grub/theme.cfg; do
+	[ -f "$f" ] || continue
+	cat >> "$f" <<'EOF'
+set color_normal=light-gray/black
+set color_highlight=black/light-green
+set menu_color_normal=light-gray/black
+set menu_color_highlight=black/light-green
+EOF
+done
+for t in boot/grub/live-theme/theme.txt; do
+	[ -f "$t" ] || continue
+	sed -i -E \
+		-e 's/^([[:space:]]*selected_item_color[[:space:]]*=[[:space:]]*).*/\1"#19C95A"/' \
+		-e 's/^([[:space:]]*item_color[[:space:]]*=[[:space:]]*).*/\1"#E6E8EA"/' \
+		-e 's/^([[:space:]]*title-color[[:space:]]*:[[:space:]]*).*/\1"#19C95A"/' \
+		"$t"
+done
+
 echo "FT Desk boot menu entries:"
 grep -h -E 'FT Desk Live' isolinux/*.cfg boot/grub/*.cfg 2>/dev/null | sed 's/^/  /' || true
 if ! grep -qs 'FT Desk Live' isolinux/*.cfg boot/grub/*.cfg; then

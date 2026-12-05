@@ -1,0 +1,201 @@
+#!/bin/sh
+# Runs inside the chroot during the build.
+# Applies the FramTab look to the whole desktop: GTK theme, xfwm4 theme,
+# Papirus-Dark icons (green folders), dark panel with a FramTab launcher,
+# LightDM greeter and xfce4-terminal colours.
+set -e
+
+THEME=FramTab
+ICONS=Papirus-Dark
+XFCONF=/etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+
+[ -f /usr/share/themes/$THEME/gtk-3.0/gtk.css ] || { echo "ft-desk: $THEME GTK theme missing" >&2; exit 1; }
+[ -f /usr/share/themes/$THEME/xfwm4/themerc ] || { echo "ft-desk: $THEME xfwm4 theme missing" >&2; exit 1; }
+[ -d /usr/share/icons/$ICONS ] || { echo "ft-desk: icon theme $ICONS missing (papirus-icon-theme)" >&2; exit 1; }
+
+# ---------------------------------------------------------------- GTK theme: recoloured Adwaita-dark base
+T3=/usr/share/themes/$THEME/gtk-3.0
+if python3 /usr/lib/ft-desk/framtab-gtk-recolor.py "$T3/adwaita-framtab.css" && [ -s "$T3/adwaita-framtab.css" ]; then
+	sed -i 's#^@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");#@import url("adwaita-framtab.css");#' "$T3/gtk.css"
+	echo "ft-desk: GTK theme base = recoloured Adwaita-dark"
+else
+	echo "ft-desk: WARNING recolour failed, GTK theme falls back to plain Adwaita-dark + FramTab rules" >&2
+	rm -f "$T3/adwaita-framtab.css"
+fi
+grep '^@import' "$T3/gtk.css"
+
+# ---------------------------------------------------------------- GTK + icons (xsettings)
+# Edit the xfce4-settings default in place rather than replacing it.
+XS=$XFCONF/xsettings.xml
+if [ -f "$XS" ]; then
+	sed -i -E \
+		-e "s#(<property name=\"ThemeName\" type=\"string\" value=\")[^\"]*#\1$THEME#" \
+		-e "s#(<property name=\"IconThemeName\" type=\"string\" value=\")[^\"]*#\1$ICONS#" \
+		"$XS"
+	grep -q "name=\"ThemeName\" type=\"string\" value=\"$THEME\"" "$XS" ||
+		sed -i "s#<property name=\"Net\" type=\"empty\">#&\n    <property name=\"ThemeName\" type=\"string\" value=\"$THEME\"/>#" "$XS"
+	grep -q "name=\"IconThemeName\" type=\"string\" value=\"$ICONS\"" "$XS" ||
+		sed -i "s#<property name=\"Net\" type=\"empty\">#&\n    <property name=\"IconThemeName\" type=\"string\" value=\"$ICONS\"/>#" "$XS"
+else
+	mkdir -p $XFCONF
+	cat > "$XS" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="$THEME"/>
+    <property name="IconThemeName" type="string" value="$ICONS"/>
+  </property>
+</channel>
+EOF
+fi
+echo "ft-desk: xsettings:"; grep -E 'ThemeName|IconThemeName' "$XS"
+
+# GTK fallbacks for apps started outside the XFCE session (and root apps)
+mkdir -p /etc/gtk-3.0 /etc/gtk-4.0
+for v in 3.0 4.0; do
+	cat > /etc/gtk-$v/settings.ini <<EOF
+[Settings]
+gtk-theme-name=$THEME
+gtk-icon-theme-name=$ICONS
+gtk-application-prefer-dark-theme=true
+EOF
+done
+
+# ---------------------------------------------------------------- xfwm4
+# /etc/xdg/.../xfwm4.xml (from includes.chroot) selects the theme; also change the
+# built-in fallback so a reset to defaults keeps it.
+if [ -f /usr/share/xfwm4/defaults ]; then
+	sed -i -E -e "s/^theme=.*/theme=$THEME/" -e 's/^button_layout=.*/button_layout=O|HMC/' /usr/share/xfwm4/defaults
+fi
+
+# ---------------------------------------------------------------- Papirus: green folders
+# Same idea as the papirus-folders tool: point the generic folder icons at the green set.
+for base in /usr/share/icons/Papirus /usr/share/icons/Papirus-Dark; do
+	[ -d "$base" ] || continue
+	n=0
+	for dir in "$base"/*/places; do
+		[ -d "$dir" ] || continue
+		for f in "$dir"/folder-green*.svg "$dir"/user-green*.svg; do
+			[ -e "$f" ] || continue
+			name=$(basename "$f")
+			target=$(echo "$name" | sed 's/-green//')
+			ln -sf "$name" "$dir/$target"
+			n=$((n + 1))
+		done
+	done
+	echo "ft-desk: $base: $n folder icons switched to green"
+	gtk-update-icon-cache -f -q "$base" 2>/dev/null || true
+done
+
+# ---------------------------------------------------------------- panel: dark + FramTab launcher
+PANEL=/etc/xdg/xfce4/panel/default.xml
+if [ -f "$PANEL" ]; then
+	python3 - "$PANEL" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+path = sys.argv[1]
+tree = ET.parse(path)
+root = tree.getroot()
+
+def prop(parent, name):
+    for p in parent.findall("property"):
+        if p.get("name") == name:
+            return p
+    return None
+
+panels = prop(root, "panels")
+plugins = prop(root, "plugins")
+if panels is None or plugins is None:
+    sys.exit("ft-desk: unexpected panel layout in " + path)
+
+dark = prop(panels, "dark-mode")
+if dark is None:
+    dark = ET.SubElement(panels, "property", name="dark-mode", type="bool")
+dark.set("value", "true")
+
+def plugin_id(p):
+    try:
+        return int(p.get("name").split("-")[1])
+    except (IndexError, ValueError):
+        return 0
+
+already = any(v.get("value") == "framtab.desktop" for v in plugins.iter("value"))
+if not already:
+    next_id = max([plugin_id(p) for p in plugins.findall("property")] + [0]) + 1
+
+    def add_launcher():
+        global next_id
+        pid = next_id
+        next_id += 1
+        p = ET.SubElement(plugins, "property", name="plugin-%d" % pid, type="string", value="launcher")
+        items = ET.SubElement(p, "property", name="items", type="array")
+        ET.SubElement(items, "value", type="string", value="framtab.desktop")
+        return pid
+
+    def insert_into(panel_name, after_types):
+        panel = prop(panels, panel_name)
+        if panel is None:
+            return False
+        ids = prop(panel, "plugin-ids")
+        if ids is None:
+            return False
+        values = ids.findall("value")
+        pos = 0
+        types = {plugin_id(p): p.get("value") for p in plugins.findall("property")}
+        found = False
+        for want in after_types:  # in order of preference
+            for i, v in enumerate(values):
+                if types.get(int(v.get("value"))) == want:
+                    pos, found = i + 1, True
+                    break
+            if found:
+                break
+        new = ET.Element("value", type="int", value=str(add_launcher()))
+        ids.insert(pos, new)
+        return True
+
+    # Top panel: right after the applications menu. Dock: first launcher slot.
+    top = insert_into("panel-1", ("applicationsmenu", "whiskermenu"))
+    dock = insert_into("panel-2", ("separator", "showdesktop"))
+    print("ft-desk: FramTab launcher added (top panel=%s, dock=%s)" % (top, dock))
+
+if hasattr(ET, "indent"):
+    ET.indent(tree, "  ")
+tree.write(path, encoding="UTF-8", xml_declaration=True)
+PY
+	grep -c framtab.desktop "$PANEL" | sed 's/^/ft-desk: framtab launchers in panel default: /'
+else
+	echo "ft-desk: WARNING $PANEL not found, panel launcher not added" >&2
+fi
+
+# ---------------------------------------------------------------- LightDM greeter
+mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+cat > /etc/lightdm/lightdm-gtk-greeter.conf.d/60-ft-desk-theme.conf <<EOF
+[greeter]
+theme-name=$THEME
+icon-theme-name=$ICONS
+font-name=Sans 11
+indicators=~host;~spacer;~clock;~spacer;~session;~a11y;~power
+clock-format=%a %d %b  %H:%M
+user-background=false
+EOF
+
+# ---------------------------------------------------------------- xfce4-terminal colours
+mkdir -p /etc/xdg/xfce4/terminal
+cat > /etc/xdg/xfce4/terminal/terminalrc <<'EOF'
+[Configuration]
+ColorForeground=#E6E8EA
+ColorBackground=#080F17
+ColorCursor=#19C95A
+ColorCursorUseDefault=FALSE
+ColorBold=#FFFFFF
+ColorBoldUseDefault=FALSE
+ColorSelection=#04120A
+ColorSelectionBackground=#19C95A
+ColorSelectionUseDefault=FALSE
+ColorPalette=#0B1218;#E5484D;#19C95A;#F5A623;#3B8EEA;#B467E0;#2BC4C4;#C9CDD0;#5E656B;#FF6B6B;#2BDB6C;#FFC857;#6CB2FF;#D19CF5;#5FE0E0;#FFFFFF
+MiscMenubarDefault=FALSE
+EOF
+
+echo "ft-desk: FramTab theme applied"
