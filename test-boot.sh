@@ -65,7 +65,8 @@ for MODE in "${MODES[@]}"; do
 
 	while kill -0 $QPID 2>/dev/null; do
 		el=$(( $(date +%s) - start ))
-		if (( !menu_done && el >= 3 )); then shot "$SOCK" "$OUTDIR/$MODE-bootmenu.png"; menu_done=1; fi
+		if (( menu_done == 0 && el >= 3 )); then shot "$SOCK" "$OUTDIR/$MODE-bootmenu.png"; menu_done=1; fi
+		if (( menu_done == 1 && el >= 8 )); then shot "$SOCK" "$OUTDIR/$MODE-bootmenu2.png"; menu_done=2; fi
 		if grep -qa 'FT-DESK-DESKTOP-READY' "$SER" 2>/dev/null; then status=PASS; break; fi
 		if grep -qaE 'Kernel panic|Unable to find a medium containing a live file system' "$SER" 2>/dev/null; then status=FAIL; break; fi
 		(( el >= TIMEOUT )) && break

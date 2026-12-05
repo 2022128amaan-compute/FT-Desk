@@ -29,4 +29,21 @@ background=$WALL
 EOF
 fi
 
+# XFCE 4.20 (trixie) falls back to its own default backdrop, not the
+# desktop-base alternative. Divert every default it references and replace
+# it with the FT Desk wallpaper (an SVG wrapper embedding the PNG for .svg).
+if [ -f "$WALL" ] && [ -x /usr/bin/xfdesktop ]; then
+	for def in $(grep -aoE '/usr/share/backgrounds/xfce/[A-Za-z0-9._-]+\.(svg|png|jpg)' /usr/bin/xfdesktop /usr/lib/x86_64-linux-gnu/libxfce4*.so* 2>/dev/null | sed 's/^[^:]*://' | sort -u); do
+		echo "ft-desk: replacing default backdrop $def"
+		dpkg-divert --quiet --local --rename --add --divert "$def.xfce-orig" "$def" || true
+		case "$def" in
+		*.svg)
+			b64=$(base64 -w0 "$WALL")
+			printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080"><image width="1920" height="1080" xlink:href="data:image/png;base64,%s"/></svg>\n' "$b64" > "$def" ;;
+		*.png) cp "$WALL" "$def" ;;
+		*.jpg) convert "$WALL" "$def" 2>/dev/null || cp "$WALL" "$def" ;;
+		esac
+	done
+fi
+
 chmod 0755 /usr/local/bin/ft-desk-session-setup

@@ -28,6 +28,10 @@ if command -v xfconf-query >/dev/null 2>&1; then
 	done
 fi
 
+xfdesktop --reload >/dev/null 2>&1 &
+mons=$(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}' | tr '\n' ' ')
+logger -p user.notice -t ft-desk "FT-DESK-WALLPAPER monitors=[$mons] props=[$(echo $props | tr '\n' ' ')]"
+
 # Readiness + network report (forwarded to ttyS0 by journald drop-in)
 route=no; dns=no; repo=no
 ip route 2>/dev/null | grep -q '^default' && route=yes

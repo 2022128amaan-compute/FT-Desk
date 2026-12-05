@@ -45,12 +45,12 @@ jobs:
             echo
             for m in bios uefi; do
               echo "--- $m serial markers"
-              tr -d '\r' < test/$m-serial.log 2>/dev/null | grep -aE 'FT-DESK|lightdm|Kernel panic' | tail -n 15 || true
+              tr -d '\r' < test/$m-serial.log 2>/dev/null | grep -aE 'FT-DESK|ft-desk|lightdm|Kernel panic' | tail -n 15 || true
             done
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
           # Small screenshots, base64-encoded, so they can be checked from the log alone
-          for f in test/*-bootmenu.png test/*-desktop.png; do
+          for f in test/*-bootmenu*.png test/*-desktop.png; do
             [ -f "$f" ] || continue
             sudo convert "$f" -resize 480x -quality 60 /tmp/shot.jpg
             echo "SHOT-BEGIN $(basename "$f")"; base64 -w0 /tmp/shot.jpg; echo; echo "SHOT-END"
