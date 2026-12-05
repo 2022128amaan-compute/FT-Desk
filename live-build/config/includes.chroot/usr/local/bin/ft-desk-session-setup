@@ -1,0 +1,38 @@
+#!/bin/sh
+# Runs at XFCE login (via /etc/xdg/autostart). Applies the FT Desk wallpaper
+# to every monitor/workspace backdrop and logs a readiness marker that the
+# boot test (test-boot.sh) looks for on the serial console.
+
+WALL=/usr/share/backgrounds/ft-desk/ft-desk-wallpaper.png
+
+# Give xfdesktop time to create its per-monitor properties
+i=0
+while [ $i -lt 30 ] && ! pgrep -u "$(id -u)" -x xfdesktop >/dev/null 2>&1; do
+	sleep 1; i=$((i + 1))
+done
+sleep 3
+
+if command -v xfconf-query >/dev/null 2>&1; then
+	props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$')
+	if [ -z "$props" ]; then
+		for mon in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}'); do
+			props="$props /backdrop/screen0/monitor$mon/workspace0/last-image"
+		done
+	fi
+	for p in $props; do
+		xfconf-query -c xfce4-desktop -p "$p" -n -t string -s "$WALL" 2>/dev/null ||
+			xfconf-query -c xfce4-desktop -p "$p" -s "$WALL"
+		style=$(echo "$p" | sed 's/last-image$/image-style/')
+		xfconf-query -c xfce4-desktop -p "$style" -n -t int -s 5 2>/dev/null ||
+			xfconf-query -c xfce4-desktop -p "$style" -s 5
+	done
+fi
+
+# Readiness + network report (forwarded to ttyS0 by journald drop-in)
+route=no; dns=no; repo=no
+ip route 2>/dev/null | grep -q '^default' && route=yes
+getent hosts deb.debian.org >/dev/null 2>&1 && dns=yes
+curl -fsS -m 15 -o /dev/null http://deb.debian.org/debian/dists/trixie/Release 2>/dev/null && repo=yes
+xfdesktop=no; pgrep -x xfdesktop >/dev/null 2>&1 && xfdesktop=yes
+logger -p user.notice -t ft-desk "FT-DESK-DESKTOP-READY session=${XDG_CURRENT_DESKTOP:-unknown} xfdesktop=$xfdesktop"
+logger -p user.notice -t ft-desk "FT-DESK-NET route=$route dns=$dns debian_repo=$repo"

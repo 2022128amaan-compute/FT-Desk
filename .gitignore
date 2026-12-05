@@ -1,0 +1,7 @@
+# live-build work tree and outputs
+build/
+dist/*.iso
+dist/*.sha256
+logs/
+test/
+*.ppm

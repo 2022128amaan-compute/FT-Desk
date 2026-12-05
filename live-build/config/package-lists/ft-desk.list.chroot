@@ -1,0 +1,61 @@
+# FT Desk 0.1.0 package list (Debian trixie, amd64)
+
+# Live system
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+
+# Display server and login
+xserver-xorg
+xserver-xorg-video-all
+xserver-xorg-input-all
+lightdm
+lightdm-gtk-greeter
+dbus-x11
+
+# XFCE desktop (Thunar is the file manager)
+xfce4
+xfce4-terminal
+xfce4-whiskermenu-plugin
+xfce4-power-manager
+xfce4-screenshooter
+thunar
+thunar-volman
+gvfs
+gvfs-backends
+mousepad
+xfconf
+x11-xserver-utils
+
+# Browser
+firefox-esr
+
+# Networking
+network-manager
+network-manager-gnome
+iputils-ping
+ca-certificates
+curl
+
+# Look and feel
+desktop-base
+adwaita-icon-theme
+fonts-dejavu
+fonts-noto-core
+
+# Audio
+pipewire-audio
+pavucontrol
+
+# Virtual machine guest support
+spice-vdagent
+qemu-guest-agent
+
+# Base tools
+sudo
+less
+nano
+bash-completion
+firmware-linux-free
+locales

@@ -1,0 +1,32 @@
+#!/bin/sh
+# Runs inside the chroot during the build.
+set -e
+
+WALL=/usr/share/backgrounds/ft-desk/ft-desk-wallpaper.png
+
+# Release marker
+cat > /etc/ft-desk-release <<'EOF'
+NAME="FT Desk"
+VERSION="0.1.0"
+BASE="Debian 13 (trixie)"
+EOF
+
+cat > /etc/issue <<'EOF'
+FT Desk 0.1.0 (Debian 13 trixie) \n \l
+
+EOF
+
+# Make FT Desk the system-wide default background (used by XFCE and LightDM)
+if [ -f "$WALL" ]; then
+	update-alternatives --install /usr/share/images/desktop-base/desktop-background \
+		desktop-background "$WALL" 100 || true
+	update-alternatives --set desktop-background "$WALL" || true
+
+	mkdir -p /etc/lightdm/lightdm-gtk-greeter.conf.d
+	cat > /etc/lightdm/lightdm-gtk-greeter.conf.d/50-ft-desk.conf <<EOF
+[greeter]
+background=$WALL
+EOF
+fi
+
+chmod 0755 /usr/local/bin/ft-desk-session-setup

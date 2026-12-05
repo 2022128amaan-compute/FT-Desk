@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FT Desk session setup
+Comment=Apply FT Desk wallpaper and report session readiness
+Exec=/usr/local/bin/ft-desk-session-setup
+OnlyShowIn=XFCE;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

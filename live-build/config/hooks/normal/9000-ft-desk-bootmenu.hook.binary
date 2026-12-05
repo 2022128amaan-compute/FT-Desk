@@ -1,0 +1,42 @@
+#!/bin/sh
+# Runs on the build host after the bootloader configs are generated and
+# before the ISO is assembled. Renames the live entries to "FT Desk Live"
+# and sets a 5 second auto-boot timeout for both BIOS (ISOLINUX) and
+# UEFI (GRUB) menus.
+set -e
+
+[ -d binary ] && cd binary
+
+relabel() {
+	sed -i -E \
+		-e 's/Live system \([^)]*fail-safe[^)]*\)/FT Desk Live (fail-safe mode)/g' \
+		-e 's/Live system \([^)]*\)/FT Desk Live/g' \
+		-e 's/Live system/FT Desk Live/g' \
+		"$1"
+}
+
+# BIOS: ISOLINUX / SYSLINUX
+for f in isolinux/*.cfg syslinux/*.cfg; do
+	[ -f "$f" ] || continue
+	relabel "$f"
+	# timeout is in 1/10 s; 0 means "wait forever"
+	sed -i -E 's/^([[:space:]]*timeout)[[:space:]]+[0-9]+/\1 50/I' "$f"
+	sed -i -E 's/^([[:space:]]*menu title).*/\1 FT Desk 0.1.0 boot menu/I' "$f"
+done
+
+# UEFI (and any GRUB on the ISO)
+for f in boot/grub/*.cfg; do
+	[ -f "$f" ] || continue
+	relabel "$f"
+	sed -i -E 's/^([[:space:]]*set timeout)=.*/\1=5/' "$f"
+done
+if [ -f boot/grub/grub.cfg ] && ! grep -qs 'set timeout=' boot/grub/*.cfg; then
+	sed -i '1i set default=0\nset timeout=5' boot/grub/grub.cfg
+fi
+
+echo "FT Desk boot menu entries:"
+grep -h -E 'FT Desk Live' isolinux/*.cfg boot/grub/*.cfg 2>/dev/null | sed 's/^/  /' || true
+if ! grep -qs 'FT Desk Live' isolinux/*.cfg boot/grub/*.cfg; then
+	echo "ERROR: no 'FT Desk Live' boot entry was produced" >&2
+	exit 1
+fi
