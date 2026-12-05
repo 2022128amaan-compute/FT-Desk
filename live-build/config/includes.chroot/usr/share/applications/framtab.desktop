@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=FramTab
+GenericName=IPTV Player
+Comment=Watch live TV and movies with Xtream Codes or M3U playlists
+Exec=framtab
+Icon=framtab
+Terminal=false
+Categories=AudioVideo;Video;Player;TV;
+Keywords=iptv;tv;m3u;xtream;live;
+StartupNotify=true
