@@ -78,7 +78,7 @@ for MODE in "${MODES[@]}"; do
 	shot "$SOCK" "$OUTDIR/$MODE-desktop.png" || true
 	echo "quit" | socat - "UNIX-CONNECT:$SOCK" >/dev/null 2>&1; sleep 2; kill $QPID 2>/dev/null; wait $QPID 2>/dev/null
 
-	net="$(grep -aoE 'FT-DESK-NET[^\r]*' "$SER" | tail -1)"
+	net="$(tr -d '\r' < "$SER" | grep -aoE 'FT-DESK-NET.*' | tail -1)"
 	line="[$MODE] $status after ${el}s  ${net:-FT-DESK-NET (no report)}"
 	echo "$line" | tee -a "$RESULTS"
 	[[ $status == PASS ]] || overall=1

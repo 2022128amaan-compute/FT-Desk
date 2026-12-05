@@ -5,6 +5,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -29,6 +32,30 @@ jobs:
           sudo apt-get install -y qemu-system-x86 ovmf socat imagemagick
           sudo ./test-boot.sh
 
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "## FT Desk 0.1.0 build"
+            echo '```'
+            ls -l dist/ || true
+            cat dist/*.sha256 || true
+            echo
+            cat test/results.txt || true
+            echo
+            for m in bios uefi; do
+              echo "--- $m serial markers"
+              tr -d '\r' < test/$m-serial.log 2>/dev/null | grep -aE 'FT-DESK|lightdm|Kernel panic' | tail -n 15 || true
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          # Small screenshots, base64-encoded, so they can be checked from the log alone
+          for f in test/*-bootmenu.png test/*-desktop.png; do
+            [ -f "$f" ] || continue
+            sudo convert "$f" -resize 480x -quality 60 /tmp/shot.jpg
+            echo "SHOT-BEGIN $(basename "$f")"; base64 -w0 /tmp/shot.jpg; echo; echo "SHOT-END"
+          done
+
       - name: Upload ISO, checksum, logs and screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -43,3 +70,18 @@ jobs:
             test/*.png
             test/*.log
             test/results.txt
+
+      - name: Attach ISO to a draft release (v0.1.0)
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: FT Desk 0.1.0
+          draft: true
+          target_commitish: ${{ github.sha }}
+          body: |
+            FT Desk 0.1.0 - Debian 13 (trixie), amd64, XFCE live ISO (BIOS + UEFI).
+            Verify: `sha256sum -c ft-desk-0.1.0-amd64.iso.sha256`
+          files: |
+            dist/ft-desk-0.1.0-amd64.iso
+            dist/ft-desk-0.1.0-amd64.iso.sha256
