@@ -1,0 +1,45 @@
+name: Build FT Desk ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Build ISO (live-build in debian:trixie container)
+        run: |
+          chmod +x build.sh test-boot.sh
+          sudo ./build.sh --container
+
+      - name: Boot test in QEMU (BIOS + UEFI)
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf socat imagemagick
+          sudo ./test-boot.sh
+
+      - name: Upload ISO, checksum, logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ft-desk-0.1.0-amd64
+          compression-level: 0
+          if-no-files-found: warn
+          path: |
+            dist/ft-desk-0.1.0-amd64.iso
+            dist/ft-desk-0.1.0-amd64.iso.sha256
+            logs/
+            test/*.png
+            test/*.log
+            test/results.txt
