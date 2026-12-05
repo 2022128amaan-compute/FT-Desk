@@ -39,4 +39,6 @@ getent hosts deb.debian.org >/dev/null 2>&1 && dns=yes
 curl -fsS -m 15 -o /dev/null http://deb.debian.org/debian/dists/trixie/Release 2>/dev/null && repo=yes
 xfdesktop=no; pgrep -x xfdesktop >/dev/null 2>&1 && xfdesktop=yes
 logger -p user.notice -t ft-desk "FT-DESK-DESKTOP-READY session=${XDG_CURRENT_DESKTOP:-unknown} xfdesktop=$xfdesktop"
+wv=$(wine --version 2>/dev/null || echo missing)
+logger -p user.notice -t ft-desk "FT-DESK-WINE version=$wv"
 logger -p user.notice -t ft-desk "FT-DESK-NET route=$route dns=$dns debian_repo=$repo"

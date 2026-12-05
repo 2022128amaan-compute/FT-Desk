@@ -1,0 +1,13 @@
+[Default Applications]
+application/x-ms-dos-executable=ft-desk-wine-run.desktop
+application/x-msdownload=ft-desk-wine-run.desktop
+application/x-msi=ft-desk-wine-run.desktop
+application/x-ms-shortcut=ft-desk-wine-run.desktop
+application/vnd.microsoft.portable-executable=ft-desk-wine-run.desktop
+application/x-dosexec=ft-desk-wine-run.desktop
+
+[Added Associations]
+application/x-ms-dos-executable=ft-desk-wine-run.desktop;
+application/x-msdownload=ft-desk-wine-run.desktop;
+application/x-msi=ft-desk-wine-run.desktop;
+application/vnd.microsoft.portable-executable=ft-desk-wine-run.desktop;

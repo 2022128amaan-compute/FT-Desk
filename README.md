@@ -51,6 +51,7 @@ to `test/`.
 | `live-build/config/hooks/normal/0100-ft-desk-branding.hook.chroot` | Sets the default wallpaper, LightDM background, `/etc/ft-desk-release` |
 | `live-build/config/hooks/normal/9000-ft-desk-bootmenu.hook.binary` | Renames boot entries to **FT Desk Live** and sets a 5-second auto-boot |
 | `live-build/config/includes.chroot/` | Wallpaper, XFCE autostart script that applies the wallpaper and reports readiness and network status |
+| `live-build/config/hooks/normal/0200-ft-desk-wine.hook.chroot` | Wine (64 + 32-bit) and winetricks, so Windows `.exe`/`.msi` files open with a double-click |
 | `branding/` | Wallpaper and the script that generates it |
 | `build.sh`, `test-boot.sh` | Build and QEMU boot test |
 
