@@ -5,3 +5,5 @@ dist/*.sha256
 logs/
 test/
 *.ppm
+__pycache__/
+*.pyc
